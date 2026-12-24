@@ -113,7 +113,19 @@ class Stages:
         detector = sys.modules["detector"]
         dev = detector.device()
         model, _ = detector.load_model(dev)
-        detector.detect(model, np.zeros((1024, 1280, 3), np.uint8), dev)  # GPU는 첫 계산만 몇 초 걸린다
+        detector.detect(model, self._warm_photo(np), dev)  # GPU는 첫 계산만 몇 초 걸린다
+
+    def _warm_photo(self, np):
+        """미리 돌려 볼 사진. 물체가 찍힌 사진이어야 마스크를 만드는 부분까지 데워진다(검은 사진은 물체가 안 나와 그 부분을 건너뛴다).
+        지난번에 찍은 장면, 없으면 연습 장면, 둘 다 없으면 검은 사진을 쓴다. 파일은 읽기만 한다."""
+        import cv2
+
+        for path in (self.d5 / "captures" / "scene_color.png", self.d5 / "captures" / "sample" / "scene_color.png"):
+            if path.exists():
+                photo = cv2.imdecode(np.fromfile(path, np.uint8), cv2.IMREAD_COLOR)  # cv2.imread는 한글 경로를 못 읽는다
+                if photo is not None:
+                    return photo
+        return np.zeros((1024, 1280, 3), np.uint8)
 
     def _connect_early(self) -> None:
         """카메라에 미리 연결한다. 실패하면 알리기만 한다. 첫 촬영 때 다시 연결해 본다."""
