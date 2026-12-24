@@ -1,0 +1,7 @@
+{
+  "type": "charuco",
+  "cols": 7,
+  "rows": 5,
+  "square_mm": 48.0,
+  "marker_mm": 36.0
+}

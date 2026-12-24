@@ -1,0 +1,7 @@
+{
+  "dx_mm": 0.0,
+  "dy_mm": -10.0,
+  "n": 5,
+  "practice": false,
+  "note": "2026-12-22 user-set constant: tip - object measured dX 0, dY +10 mm -> target -10 in base Y"
+}
