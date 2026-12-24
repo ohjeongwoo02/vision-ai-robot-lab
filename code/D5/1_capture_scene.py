@@ -4,6 +4,7 @@
       python 1_capture_scene.py new   빈 작업대부터 다시 찍어 floor_depth.tiff를 덮어쓴다(카메라나 작업대가 움직였을 때)
       python 1_capture_scene.py now   Enter를 기다리지 않고 장면을 바로 찍는다(D9 앱의 「자동으로 모두 옮기기」가 쓴다). floor_depth.tiff가 있어야 한다.
                                       카메라 번호도 묻지 않고, 앞서 번호로 고른 카메라(captures/camera.json)에 연결한다
+                                      camera.json에 "ip"를 적어 두면(예: {"ip": "192.168.0.10"}) 카메라를 찾지 않고 그 IP에 바로 연결한다(고정 IP 카메라)
 - captures/floor_depth.tiff가 없으면 빈 작업대를 먼저 찍는다. 3_check_with_depth.py가 이 바닥을 쓴다
 - 실행할 때마다 지난 scene_color.png, scene_depth.tiff를 먼저 지우고 장면을 새로 찍는다. 카메라 연결이나 촬영에 실패하면 장면 파일이 없어 2_pick_target.py가 멈춘다
 촬영은 조에서 노트북 한 대로 하고, captures 폴더를 조원에게 나눈다.
@@ -40,17 +41,27 @@ def remember(camera: Camera) -> None:
     """연결한 카메라의 일련번호를 camera.json에 적는다."""
     info = CameraInfo()
     if camera.get_camera_info(info).is_ok():
-        CAMERA_FILE.write_text(json.dumps({"serial_number": info.serial_number}), encoding="utf-8")
+        saved = json.loads(CAMERA_FILE.read_text(encoding="utf-8")) if CAMERA_FILE.exists() else {}
+        saved["serial_number"] = info.serial_number  # 사람이 적어 둔 ip는 지우지 않는다
+        CAMERA_FILE.write_text(json.dumps(saved, ensure_ascii=False), encoding="utf-8")
 
 
 def connect_saved() -> Camera:
     """번호를 묻지 않고 연결한다. 고른 적이 있으면 그 카메라, 없으면 한 대만 보일 때 그 카메라다. 다른 조 카메라에 잘못 붙지 않게 그 밖에는 멈춘다."""
+    saved = json.loads(CAMERA_FILE.read_text(encoding="utf-8")) if CAMERA_FILE.exists() else {}
+    if saved.get("ip"):  # 고정 IP를 적어 두면 카메라를 찾는 단계(몇 초 걸린다)를 건너뛰고 그 IP에 바로 붙는다
+        camera = Camera()
+        status = camera.connect(saved["ip"], 3000)
+        if not status.is_ok():
+            show_error(status)
+            raise SystemExit(f"카메라 IP {saved['ip']}에 연결하지 못했습니다. 전원·케이블과 captures/camera.json의 ip를 확인하세요. Mech-Eye Viewer가 켜져 있으면 끄세요.")
+        return camera
     found = Camera.discover_cameras()
-    ask = "code/D5에서 python 1_capture_scene.py를 한 번 실행해 우리 카메라 번호를 고르세요."
+    ask ="code/D5에서 python 1_capture_scene.py를 한 번 실행해 우리 카메라 번호를 고르세요."
     if not found:
         raise SystemExit("카메라를 찾지 못했습니다. 전원과 케이블을 확인하세요.")
-    if CAMERA_FILE.exists():
-        serial = json.loads(CAMERA_FILE.read_text(encoding="utf-8"))["serial_number"]
+    if saved.get("serial_number"):
+        serial = saved["serial_number"]
         found = [c for c in found if c.serial_number == serial]
         if not found:
             raise SystemExit(f"앞서 고른 카메라(일련번호 {serial})가 보이지 않습니다. 전원과 케이블을 확인하세요. 카메라를 바꿨으면 {ask}")
