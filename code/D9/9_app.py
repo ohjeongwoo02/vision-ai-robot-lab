@@ -212,10 +212,12 @@ class App:
         return f"로봇이 촬영 대기 자세가 아닙니다(관절 차이 최대 {diff:.1f}°, 허용 {robot_io.HOME_TOL_DEG}°). 「촬영 대기 자세로 보내기」를 누르세요."
 
     def _run(self, folder: Path, args: list[str], outs: list[Path]) -> str:
-        """한 단계를 돌린다. 통과하면 "", 멈추면 이유 한 줄(D8 run_stage와 같다). Enter를 기다리는 실제 촬영(1_capture_scene.py)만 따로 켜고, 나머지는 상주 프로세스가 한다."""
+        """한 단계를 상주 프로세스로 돌린다. 통과하면 "", 멈추면 이유 한 줄(D8 run_stage와 같다).
+        실제 촬영은 Enter를 묻지 않고(앱 버튼이 곧 촬영 신호다) 상주 프로세스가 유지하는 카메라 연결로 찍는다."""
         if self.real and args == ["1_capture_scene.py"]:
-            self.worker.release_camera()  # 카메라는 한 곳에서만 연결된다
-            return self.run_all.run_stage(folder, args, outs)
+            if not (folder / "captures" / "floor_depth.tiff").exists():
+                return "빈 작업대 사진(D5/captures/floor_depth.tiff)이 없습니다. 앱을 끄고(Ctrl+C) 작업대를 비운 뒤 code/D5에서 python 1_capture_scene.py new를 실행하고 앱을 다시 켜세요"
+            args = ["1_capture_scene.py", "now"]
         return self.worker.run(folder, args, outs)
 
     def _run_stages(self) -> tuple[list[dict], dict | None]:
@@ -511,8 +513,7 @@ class App:
     def test_camera(self, _body: dict) -> dict:
         _, folder, args, outs = self.run_all.stage_plan(self.real, self.scene)[0]
         folder, outs = (self.root / "D8" / folder).resolve(), [(self.root / "D8" / o).resolve() for o in outs]
-        self.worker.release_camera()
-        reason = self.run_all.run_stage(folder, args, outs)
+        reason = self._run(folder, args, outs)  # 실제 장비면 유지 중인 카메라 연결로 찍는다
         self.reuse_scene = False  # 연습 장면을 새로 만들었으니 지운 장면은 사라졌다
         return {"ok": not reason, "reason": reason or "사진을 한 장 찍었습니다."}
 
@@ -770,7 +771,7 @@ def main() -> None:
         sys.stdout.reconfigure(encoding="utf-8")
     app = App(ROOT, real, nooffset)
     server = make_server(app, port)
-    app.worker.warm_up()  # 첫 검출이 느리지 않게 모델을 뒤에서 미리 읽는다
+    app.worker.warm_up(camera=real)  # 첫 촬영·검출이 느리지 않게 모델을 읽고, 실제 장비면 카메라에도 미리 연결한다
     url = f"http://{HOST}:{server.server_address[1]}/"
     print(f"D9 시연 앱 — {'실제 장비' if real else '연습'} 모드{', D6 보정 없음(nooffset)' if nooffset else ''}: {url}  (끝내려면 이 창에서 Ctrl+C)")
     if "--no-browser" not in args:

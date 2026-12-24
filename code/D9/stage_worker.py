@@ -2,7 +2,8 @@
 
 단계마다 Python을 새로 켜면 torch와 model.pt를 읽고 GPU를 준비하는 데 매번 10초가 넘게 걸린다(검출 계산은 0.2초쯤이다).
 여기서는 한 번만 준비하고, 단계 스크립트(D5, D6)는 실행할 때마다 파일을 새로 읽는다. 그래서 TARGET 같은 값을 고치면 다음 실행에 반영된다.
-D5 detector.py나 model.pt가 바뀌면 모델도 다시 읽는다. 카메라 연결은 「전체 계획」의 재촬영(recapture.py)에서 한 번 맺으면 유지하고, 다른 프로그램이 카메라를 쓰기 전에 앱이 끊는다.
+D5 detector.py나 model.pt가 바뀌면 모델도 다시 읽는다. 카메라는 실제 장비 모드에서 앱을 켤 때 연결해 앱을 끌 때까지 유지한다(노트북 한 대가 카메라를 계속 쓴다).
+찍지 못하면 한 번 새로 연결해 다시 찍는다.
 """
 
 import importlib
@@ -42,9 +43,9 @@ class Worker:
                 return "촬영·검출 프로세스가 꺼졌습니다. 다시 누르면 새로 켭니다. 앱을 띄운 터미널의 오류를 확인하세요"
             return json.loads(line)
 
-    def warm_up(self) -> None:
-        """모델을 미리 읽어 둔다. 앱을 켤 때 뒤에서 돌린다. 실패해도 검출할 때 이유가 나온다."""
-        threading.Thread(target=lambda: self._ask(do="warm"), daemon=True).start()
+    def warm_up(self, camera: bool = False) -> None:
+        """모델을 미리 읽어 두고, camera이면 카메라에도 미리 연결한다. 앱을 켤 때 뒤에서 돌린다. 실패해도 촬영·검출할 때 이유가 나온다."""
+        threading.Thread(target=lambda: self._ask(do="warm", camera=camera), daemon=True).start()
 
     def run(self, folder: Path, args: list[str], outputs: list[Path]) -> str:
         script = folder / args[0]
@@ -101,8 +102,11 @@ class Stages:
         detector.load_model = load_once
         self.stamp = stamp
 
-    def warm(self) -> None:
+    def warm(self, camera: bool = False) -> None:
         import numpy as np
+
+        if camera:
+            self._connect_early()
 
         self._enter(self.d5)
         self._ready_detector()
@@ -110,6 +114,15 @@ class Stages:
         dev = detector.device()
         model, _ = detector.load_model(dev)
         detector.detect(model, np.zeros((1024, 1280, 3), np.uint8), dev)  # GPU는 첫 계산만 몇 초 걸린다
+
+    def _connect_early(self) -> None:
+        """카메라에 미리 연결한다. 실패하면 알리기만 한다. 첫 촬영 때 다시 연결해 본다."""
+        self._enter(self.d5)
+        try:
+            self.camera = importlib.import_module("1_capture_scene").connect_saved()
+            print("카메라에 연결했습니다. 앱을 끌 때까지 연결을 유지합니다.", file=sys.stderr)
+        except (SystemExit, Exception) as e:  # 카메라 SDK가 없거나 카메라가 꺼져 있어도 모델 준비는 이어 한다
+            print(f"카메라에 미리 연결하지 못했습니다: {str(e).rstrip('.')}. 「촬영」을 누를 때 다시 연결해 봅니다.", file=sys.stderr)
 
     def release(self) -> None:
         if self.camera is not None:
