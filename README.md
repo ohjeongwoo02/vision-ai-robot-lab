@@ -1,5 +1,7 @@
 # 비전AI 로봇실습 · 실습 코드
 
+**팀 프로젝트 기획·설계: [project/](project/)** (크기만 보고 나누는 협동로봇 상자 분류 셀)
+
 > **이 저장소는 [nickjeong-michelo/vision-ai-robot-lab](https://github.com/nickjeong-michelo/vision-ai-robot-lab)의 Fork다.** 원본 실습 코드에 한 조가 빈칸을 채우고 D9 앱의 전체 계획(옮긴 뒤 다시 찍기, 놓였는지 확인, 다음 물체 자동 이동)을 고쳤다.
 >
 > **실제 로봇을 움직이는 코드다.** `real`을 붙인 실행과 D9 앱의 실제 장비 모드는 로봇과 그리퍼를 움직인다. 비상정지 버튼 옆에 한 사람이 있을 때만 실행한다.
