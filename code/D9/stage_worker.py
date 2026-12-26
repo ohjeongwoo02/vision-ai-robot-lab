@@ -15,6 +15,7 @@ import subprocess
 import sys
 import threading
 import traceback
+import types
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -72,6 +73,34 @@ class Worker:
             self.proc = None
 
 
+def import_torchvision() -> None:
+    """torchvision을 불러오는 동안 GPU도 함께 준비한다. 앱을 켠 뒤 첫 검출까지의 시간을 줄인다.
+
+    shortcut: torchvision 0.26은 roi_align에서 함수 하나를 쓰려고 이 앱에 필요 없는 컴파일 기능(torch._dynamo, 약 2초)을 불러온다.
+    그동안만 「컴파일 안 함」이라고 답하는 빈 모듈로 바꿔 둔다. torch나 torchvision 판을 바꾸면 검출 결과와 시간을 다시 확인한다.
+    """
+    import torch
+
+    def warm_gpu() -> None:
+        if torch.cuda.is_available():
+            with torch.no_grad():
+                torch.nn.Conv2d(3, 64, 7).cuda()(torch.zeros(1, 3, 800, 1000, device="cuda")).cpu()
+
+    gpu = threading.Thread(target=warm_gpu, daemon=True)
+    gpu.start()
+    names = ("torch._dynamo", "torch._dynamo.utils")
+    if not any(name in sys.modules for name in names):
+        dynamo, utils = (types.ModuleType(name) for name in names)
+        dynamo.utils, utils.is_compile_supported = utils, lambda _device_type: False
+        sys.modules.update(zip(names, (dynamo, utils)))
+        try:
+            importlib.import_module("torchvision")
+        finally:
+            for name in names:
+                sys.modules.pop(name, None)
+    gpu.join()
+
+
 class Stages:
     """상주 프로세스 쪽. 모델과 카메라를 들고 있다."""
 
@@ -109,6 +138,7 @@ class Stages:
             self._connect_early()
 
         self._enter(self.d5)
+        import_torchvision()
         self._ready_detector()
         detector = sys.modules["detector"]
         dev = detector.device()
