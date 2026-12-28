@@ -11,7 +11,28 @@
 > - `code/D7/2_move_path.py`: 옮길 때 높이 `SAFE_Z_MM`, 내려가는 높이, 속도 `TRAVEL_MM_S`(60 mm/s)와 `NEAR_MM_S`, 턱 방향 `JAW_OFFSET_FROM_TOOL_X_DEG`
 > - `code/D8/gripper_io.py`: DO 번호 `GRIPPER_DOS`, 파지 위치 번호, 물체별 집는 깊이, 턱 치수
 >
-> **저장소에 없는 것:** 학습한 모델(`model.pt`), 사진과 데이터셋, 로봇과 카메라 설정(`robot.json`, `T_base_cam.json`, `eye_in_hand.json`, `offset.json`, `place.json`). 각 날의 README 순서대로 직접 만든다. `code/D9/pick_settings.json`은 연습 값이라 실제 장비에서는 [D9 README](code/D9/README.md)대로 채운다.
+> **설정 파일도 이 장비의 값이다.** `robot.json`(로봇 IP, 작업 범위, 홈 포즈), `T_base_cam.json`, `eye_in_hand.json`, `offset.json`, `place.json`, `code/D5/captures/camera.json`(카메라 IP와 일련번호), `floor_depth.tiff`가 들어 있다. **다른 로봇이나 카메라에서 그대로 쓰면 부딪힐 수 있다.** 카메라나 로봇 위치가 바뀌면 같은 장비라도 다시 보정한다.
+>
+> 사진과 학습 데이터셋은 저장소에 없다.
+
+## 바로 실행하기 (같은 장비, Windows)
+
+Python 3.11(64-bit)과 NVIDIA GPU가 있는 노트북에서 한다. 설치가 막히면 [D1 README](code/D1/README.md)와 [D4 README](code/D4/README.md)의 설치 부분을 본다.
+
+```powershell
+git clone https://github.com/ohjeongwoo02/vision-ai-robot-lab.git
+cd vision-ai-robot-lab
+py -3.11 -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install MechEyeAPI opencv-python numpy open3d
+python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+cd code\D9
+python 9_app.py real
+```
+
+- 노트북이 로봇(`192.168.3.10`)과 카메라(`192.168.23.100`) 양쪽에 연결되어 있어야 한다. 노트북 IP 설정은 [D3 README](code/D3/README.md)에 있다. 주소가 다르면 `code/D6/robot.json`과 `code/D5/captures/camera.json`의 `ip`를 고친다.
+- 앱의 「준비 점검」에 빨간 「실패」가 없는지 보고, 비상정지 버튼 옆에 한 사람이 선 뒤에 동작시킨다.
+- `code/D5/model.pt`는 GitHub 용량 제한(100 MB) 때문에 가중치를 16비트로 저장한 것이다. 코드는 그대로 읽는다.
 
 날마다 쓸 코드와 실습 안내가 `code/D1`~`code/D9` 폴더에 있다.
 강사의 지시에 따라 README.md를 읽으며 실습한다.
