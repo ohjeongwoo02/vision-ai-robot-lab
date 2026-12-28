@@ -44,13 +44,17 @@
   <rect y="95" width="1480" height="665" fill="url(#bg)"/>
   <polygon points="90,420 1400,420 1470,760 10,760" fill="url(#table)" stroke="#c9cfd6" stroke-width="2"/>
 
-  <!-- 고정 카메라 스탠드와 시야 -->
-  <polygon points="786,160 160,560 1340,560 1370,720 130,720" fill="url(#fov)"/>
-  <rect x="58" y="110" width="20" height="618" rx="6" fill="#a7b0ba"/>
-  <rect x="58" y="104" width="740" height="18" rx="6" fill="#a7b0ba"/>
-  <rect x="58" y="104" width="20" height="30" fill="#a7b0ba"/>
-  <rect x="740" y="112" width="92" height="40" rx="8" fill="#23282f"/>
-  <circle cx="786" cy="154" r="11" fill="#3b4250" stroke="#7fb2ff" stroke-width="3"/>
+  <!-- 촬영 자세 (반투명): 손목 카메라가 공급 자리를 내려다봄 -->
+  <polygon points="398,420 412,420 478,648 182,648" fill="url(#fov)"/>
+  <g opacity="0.55">
+    <line x1="560" y1="205" x2="330" y2="250" stroke="#9cc3ff" stroke-width="46" stroke-linecap="round"/>
+    <line x1="330" y1="250" x2="330" y2="360" stroke="#9cc3ff" stroke-width="38" stroke-linecap="round"/>
+    <circle cx="330" cy="250" r="28" fill="#cfe1ff" stroke="#6fa0e8" stroke-width="2"/>
+    <rect x="285" y="358" width="90" height="48" rx="8" fill="#5f86c4"/>
+    <g fill="#5f86c4"><rect x="288" y="404" width="11" height="34" rx="3"/><rect x="325" y="404" width="11" height="26" rx="3"/><rect x="361" y="404" width="11" height="34" rx="3"/></g>
+    <rect x="377" y="378" width="56" height="34" rx="6" fill="#2d4a7a"/>
+  </g>
+  <circle cx="405" cy="414" r="8" fill="#3b4250" stroke="#7fb2ff" stroke-width="3"/>
 
   <!-- 공급 자리 -->
   <ellipse cx="330" cy="625" rx="135" ry="56" fill="#ffffff" stroke="#9aa5b1" stroke-width="2"/>
@@ -96,6 +100,8 @@
   <circle cx="1050" cy="262" r="16" fill="#3b5878"/>
   <!-- 3지 그리퍼와 들고 있는 허브 -->
   <rect x="1003" y="378" width="94" height="52" rx="8" fill="#2b2f36"/>
+  <rect x="947" y="390" width="54" height="34" rx="6" fill="#23282f"/>
+  <circle cx="974" cy="426" r="8" fill="#3b4250" stroke="#7fb2ff" stroke-width="3"/>
   <ellipse cx="1050" cy="518" rx="40" ry="16" fill="#d9661c"/>
   <rect x="1010" y="490" width="80" height="28" fill="#e2702a"/>
   <ellipse cx="1050" cy="490" rx="40" ry="16" fill="#f2873a" stroke="#c85f1c" stroke-width="1.5"/>
@@ -117,10 +123,10 @@
       <circle cx="24" cy="22" r="16" fill="#1f6fd1"/><text x="24" y="29" fill="#fff" text-anchor="middle" font-size="19">1</text>
       <text x="50" y="29">공급 자리 (부품 하나)</text>
     </g>
-    <g transform="translate(860,118)">
-      <rect width="300" height="44" rx="22" fill="#ffffff" stroke="#1f6fd1" stroke-width="3"/>
+    <g transform="translate(80,130)">
+      <rect width="400" height="44" rx="22" fill="#ffffff" stroke="#1f6fd1" stroke-width="3"/>
       <circle cx="24" cy="22" r="16" fill="#1f6fd1"/><text x="24" y="29" fill="#fff" text-anchor="middle" font-size="19">2</text>
-      <text x="50" y="29">고정 깊이 카메라로 촬영</text>
+      <text x="50" y="29">촬영 자세에서 손목 카메라로 촬영</text>
     </g>
     <g transform="translate(100,500)">
       <rect width="220" height="44" rx="22" fill="#ffffff" stroke="#1f6fd1" stroke-width="3"/>
@@ -210,13 +216,13 @@
   <g font-size="18" fill="#5b6773" text-anchor="middle">
     <text x="148" y="1003">부품 하나를 아무 각도로 놓는다</text>
     <text x="148" y="1029">(각도를 바꿔 가며 30번)</text>
-    <text x="456" y="1003">고정 카메라가 위에서</text>
+    <text x="456" y="1003">손목 카메라가 위에서</text>
     <text x="456" y="1029">높이(depth)를 잰다</text>
     <text x="740" y="1003">낮게 파인 슬롯 방향으로</text>
     <text x="740" y="1029">틀어진 각도를 구한다</text>
     <text x="1036" y="1003">턱이 슬롯을 피해 동시에 닿는</text>
     <text x="1036" y="1029">각도로 집고, 옮기며 돌린다</text>
-    <text x="1332" y="1003">놓은 뒤 다시 찍어</text>
+    <text x="1332" y="1003">촬영 자세에서 다시 찍어</text>
     <text x="1332" y="1029">각도·위치 오차를 남긴다</text>
   </g>
 </svg>
