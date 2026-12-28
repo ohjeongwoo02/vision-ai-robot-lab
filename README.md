@@ -1,6 +1,6 @@
 # 비전AI 로봇실습 · 실습 코드
 
-**팀 프로젝트 기획·설계: [project/](project/)** (부품 방향 정렬 공급 셀)
+**팀 프로젝트 기획·설계: [솔루션_기획설계/](솔루션_기획설계/)** (부품 방향 정렬 공급 셀)
 
 > **이 저장소는 [nickjeong-michelo/vision-ai-robot-lab](https://github.com/nickjeong-michelo/vision-ai-robot-lab)의 Fork다.** 원본 실습 코드에 한 조가 빈칸을 채우고 D9 앱의 전체 계획(옮긴 뒤 다시 찍기, 놓였는지 확인, 다음 물체 자동 이동)을 고쳤다.
 >
