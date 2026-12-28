@@ -351,7 +351,7 @@ def _check_reach(root: Path | None, real: bool, move_path: ModuleType, limits, p
     )
 
 
-def _plan_inner(real: bool, cls_name: str | None, root: Path | None, nooffset: bool) -> dict:
+def _plan_inner(real: bool, cls_name: str | None, root: Path | None, nooffset: bool, orientation=None) -> dict:
     move_path = _load_move_path(root)
     robot_io = move_path.robot_io
     _, d6, d7, _, _ = _dirs(root)
@@ -376,7 +376,18 @@ def _plan_inner(real: bool, cls_name: str | None, root: Path | None, nooffset: b
         slot = free_place(root, key, move_path.choose_place(place, name))
         spot = {**place, **{k: slot[k] for k in ("x_mm", "y_mm", "z_mm")}}
         _check_spots(move_path, target, spot)
-        path = move_path.grip_path(target, spot, limits)  # D8과 같은 손목 자세. 덮어쓴 JAW·손목 범위·턱 대칭이 여기 반영된다
+        if orientation is None:
+            path = move_path.grip_path(target, spot, limits)
+        else:
+            # Only wrist yaw is selectable. Positions, speeds, depth and all checks remain D9's.
+            pick_rz, place_rz = orientation(move_path, raw, target, spot, limits, settings)
+            lo, hi = move_path.WRIST_RZ_RANGE_DEG
+            if name != "eraser" or not all(lo <= a <= hi for a in (pick_rz, place_rz)):
+                raise SystemExit("지우개 전용 경로의 대상 또는 손목 범위를 확인하세요.")
+            rx, ry, _ = limits.tool_rotation_deg
+            first = move_path.make_path(target, spot, (rx, ry, pick_rz))
+            last = move_path.make_path(target, spot, (rx, ry, place_rz))
+            path = first[:3] + last[3:]
         path, depth = _lower_for_grip(root, real, settings, name, target, spot, path)
         if depth is not None:
             used["GRIP_DEPTH_MM"] = depth
@@ -398,7 +409,7 @@ def _plan_inner(real: bool, cls_name: str | None, root: Path | None, nooffset: b
     return {"token": token, "path": rows, "slot": slot, "overrides_used": used, "ok": True, "reason": "", **grip}
 
 
-def plan(real: bool, cls_name: str | None = None, root: Path | None = None, nooffset: bool = False) -> dict:
+def plan(real: bool, cls_name: str | None = None, root: Path | None = None, nooffset: bool = False, *, orientation=None) -> dict:
     """경로를 만들고 검사한다. 로봇에 접속하지 않는다. 실패는 raise하지 않고 ok False와 이유로 돌려준다.
 
     cls_name이 None이면 base_target.json의 name으로 놓을 곳을 고른다. 다시 부르면 이전 확인 번호는 무효다.
@@ -406,7 +417,7 @@ def plan(real: bool, cls_name: str | None = None, root: Path | None = None, noof
     """
     _latest.clear()
     try:
-        return _plan_inner(real, cls_name, root, nooffset)
+        return _plan_inner(real, cls_name, root, nooffset, orientation)
     except SystemExit as e:
         return {"token": None, "path": [], "slot": None, "overrides_used": {}, "ok": False, "reason": str(e)}
 

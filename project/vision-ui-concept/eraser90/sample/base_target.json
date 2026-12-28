@@ -1,0 +1,23 @@
+{
+  "name": "eraser",
+  "x_mm": 276.9,
+  "y_mm": -147.7,
+  "z_mm": -116.8,
+  "table_z_mm": -119.6,
+  "height_mm": 2.7,
+  "yaw_base_deg": 20.0,
+  "spread_ratio": 1.61,
+  "points": 33251,
+  "image_angle_deg": 75.4,
+  "one_point_mm": [
+    277.2,
+    -148.8,
+    -119.3
+  ],
+  "camera_mm": [
+    23.8,
+    -0.7,
+    516.1
+  ],
+  "practice": false
+}

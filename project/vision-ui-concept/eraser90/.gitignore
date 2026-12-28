@@ -1,0 +1,5 @@
+records/
+alignment.json
+alignment.tmp
+__pycache__/
+

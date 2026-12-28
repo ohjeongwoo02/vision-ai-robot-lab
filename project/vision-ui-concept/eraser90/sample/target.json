@@ -1,0 +1,13 @@
+{
+  "class": 3,
+  "name": "eraser",
+  "score": 0.99,
+  "u": 737.8,
+  "v": 544.9,
+  "z_mm": 516.1,
+  "z_top_mm": 513.3,
+  "angle_deg": 75.4,
+  "color": "captures/scene_color.png",
+  "depth": "captures/scene_depth.tiff",
+  "mask": "captures/target_mask.png"
+}
